@@ -1,0 +1,201 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 721B done
+#1 DONE 0.0s
+
+#2 [semantic internal] load build definition from Dockerfile
+#2 transferring dockerfile: 308B done
+#2 DONE 0.1s
+
+#3 [plugin internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.84kB done
+#3 DONE 0.1s
+
+#4 [semantic internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#4 DONE 0.4s
+
+#5 [plugin internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+#5 DONE 0.4s
+
+#6 [semantic internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.1s
+
+#7 [plugin internal] load metadata for docker.io/library/alpine:3
+#7 ...
+
+#8 [semantic internal] load build context
+#8 DONE 0.0s
+
+#9 [semantic stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:446dbac5f41166b69462c29c109999b5bfc893993c4fe112cfe4a25e953272c5
+#9 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:446dbac5f41166b69462c29c109999b5bfc893993c4fe112cfe4a25e953272c5 0.1s done
+#9 DONE 0.1s
+
+#10 [semantic build 1/3] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff
+#10 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff 0.1s done
+#10 DONE 0.2s
+
+#8 [semantic internal] load build context
+#8 transferring context: 63B done
+#8 DONE 0.0s
+
+#11 [semantic build 2/3] COPY Fake.csproj Program.cs /src/
+#11 CACHED
+
+#12 [semantic build 3/3] RUN dotnet publish /src/Fake.csproj -c Release -o /app --nologo -v q
+#12 CACHED
+
+#13 [semantic stage-1 2/3] COPY --from=build /app /app
+#13 CACHED
+
+#14 [semantic stage-1 3/3] WORKDIR /app
+#14 CACHED
+
+#15 [semantic] exporting to docker image format
+#15 exporting layers
+#15 exporting layers done
+#15 exporting manifest sha256:748d69cf8f539961e0b95dc4c1cdc632e8843e4b40731172e27cafd3df45336b 0.0s done
+#15 exporting config sha256:2b05ca2ea4d96b504c2e2b12dad0df53eb11eefde585b083b24c8f86d2a0ebf7 0.0s done
+#15 sending tarball
+#15 ...
+
+#7 [plugin internal] load metadata for docker.io/library/alpine:3
+#7 DONE 1.1s
+
+#10 [plugin build 1/3] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff
+#10 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff 0.1s done
+#10 DONE 0.2s
+
+#16 [plugin internal] load .dockerignore
+#16 transferring context: 2B 0.0s done
+#16 DONE 0.1s
+
+#15 [semantic] exporting to docker image format
+#15 ...
+
+#17 [plugin internal] load build context
+#17 transferring context: 111B 0.0s done
+#17 DONE 0.1s
+
+#18 [plugin stage-1 1/2] FROM docker.io/library/alpine:3@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+#18 resolve docker.io/library/alpine:3@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc 0.1s done
+#18 DONE 0.1s
+
+#19 [plugin build 2/4] RUN git clone -q https://github.com/luisquintanilla/jellyfin-semantic-discovery /sample  && git -C /sample checkout -q ebf708311952a5fa7b7f539c5db2ec440117a6b7
+#19 CACHED
+
+#20 [plugin build 3/4] COPY Probe.csproj ExternalSearchProvider.cs PluginFix.cs /work/
+#20 CACHED
+
+#21 [plugin build 4/4] RUN set -eu; src=/sample/src/Jellyfin.SemanticDiscovery.Plugin;     for v in sample nocheck external bounded pluginfix; do       d=/variants/$v; mkdir -p $d;       cp /work/Probe.csproj $src/Plugin.cs $src/SemanticServiceClient.cs $src/ServiceRegistrator.cs $d/;       if [ $v = external ]; then cp /work/ExternalSearchProvider.cs $d/; else cp $src/SemanticSearchProvider.cs $d/; fi;     done;     sed -i 's/GetItemById<BaseItem>(id, user)/GetItemById<BaseItem>(id)/' /variants/nocheck/SemanticSearchProvider.cs;     sed -i 's/IReadOnlyList<SearchHit> hits = await service.SearchAsync(\(.*\), cancellationToken);/using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);\n        budget.CancelAfter(TimeSpan.FromSeconds(2));\n        IReadOnlyList<SearchHit> hits = await service.SearchAsync(\1, budget.Token);/' /variants/bounded/SemanticSearchProvider.cs;     cp /work/PluginFix.cs /variants/pluginfix/Plugin.cs;     ! grep -q 'GetItemById<BaseItem>(id, user)' /variants/nocheck/SemanticSearchProvider.cs;     grep -q 'budget.Token' /variants/bounded/SemanticSearchProvider.cs;     for v in sample nocheck external bounded pluginfix; do       dotnet publish /variants/$v/Probe.csproj -c Release -o /out/$v --nologo -v q;       cp /sample/src/Jellyfin.SemanticDiscovery.Plugin/meta.json /out/$v/;     done
+#21 CACHED
+
+#22 [plugin stage-1 2/2] COPY --from=build /out /out
+#22 CACHED
+
+#23 [plugin] exporting to docker image format
+#23 exporting layers done
+#23 exporting manifest sha256:ae043096438837e715ac16ed42279c62f97ddf419899ef08d026c394e77fef7f 0.0s done
+#23 exporting config sha256:585d214e9fcaf4b0f15e009270a11a7ab19b4e88f6027186954488df78fe53c2 0.0s done
+#23 sending tarball 0.5s done
+#23 DONE 0.5s
+
+#24 importing to docker
+#24 DONE 0.0s
+
+#15 [semantic] exporting to docker image format
+#15 ...
+
+#25 [plugin] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#15 [semantic] exporting to docker image format
+#15 sending tarball 3.6s done
+#15 DONE 3.7s
+
+#26 importing to docker
+#26 DONE 0.0s
+
+#27 [semantic] resolving provenance for metadata file
+#27 DONE 0.0s
+ plugin  Built
+ semantic  Built
+ Network jellyfin-search-boundary_default  Creating
+ Network jellyfin-search-boundary_default  Created
+ Volume "jellyfin-search-boundary_config"  Creating
+ Volume "jellyfin-search-boundary_config"  Created
+ Volume "jellyfin-search-boundary_media"  Creating
+ Volume "jellyfin-search-boundary_media"  Created
+ Container jellyfin-search-boundary-plugin-1  Creating
+ Container jellyfin-search-boundary-media-1  Creating
+ Container jellyfin-search-boundary-semantic-1  Creating
+ Container jellyfin-search-boundary-semantic-1  Created
+ Container jellyfin-search-boundary-plugin-1  Created
+ Container jellyfin-search-boundary-media-1  Created
+ Container jellyfin-search-boundary-jellyfin-1  Creating
+ Container jellyfin-search-boundary-jellyfin-1  Created
+ Container jellyfin-search-boundary-semantic-1  Starting
+ Container jellyfin-search-boundary-plugin-1  Starting
+ Container jellyfin-search-boundary-media-1  Starting
+ Container jellyfin-search-boundary-semantic-1  Started
+ Container jellyfin-search-boundary-plugin-1  Started
+ Container jellyfin-search-boundary-media-1  Started
+ Container jellyfin-search-boundary-plugin-1  Waiting
+ Container jellyfin-search-boundary-media-1  Waiting
+ Container jellyfin-search-boundary-plugin-1  Exited
+ Container jellyfin-search-boundary-media-1  Exited
+ Container jellyfin-search-boundary-jellyfin-1  Starting
+ Container jellyfin-search-boundary-jellyfin-1  Started
+sample titles: ['Blue Lantern (2020)', 'Garden Clock (2020)', 'Harbor Lights (2020)'] ['Vault Reel 118 (2020)', 'Vault Reel 119 (2020)', 'Winter Kite (2020)']
+sample   healthy mixed    24 Items answered=True private=0 family=3 seconds=[0.1, 0.0, 0.0] stable=True
+sample   healthy mixed    24 Hints answered=True private=0 family=3 seconds=[0.1, 0.0, 0.0] stable=True
+sample   healthy crowded  24 Items answered=True private=0 family=0 seconds=[0.1, 0.0, 0.0] stable=True
+sample   healthy crowded  24 Hints answered=True private=0 family=0 seconds=[0.0, 0.0, 0.0] stable=True
+sample   healthy crowded 100 Items answered=True private=0 family=0 seconds=[0.0, 0.0, 0.0] stable=True
+sample   healthy crowded 100 Hints answered=True private=0 family=0 seconds=[0.0, 0.0, 0.0] stable=True
+sample   healthy harbor   24 Items answered=True private=0 family=4 seconds=[0.0, 0.0, 0.0] stable=True
+sample   healthy harbor   24 Hints answered=True private=0 family=4 seconds=[0.0, 0.0, 0.0] stable=True
+sample   error   harbor   24 Items answered=True private=0 family=1 seconds=[0.1, 0.0, 0.0] stable=True
+sample   error   harbor   24 Hints answered=True private=0 family=1 seconds=[0.0, 0.0, 0.0] stable=True
+sample   hang    harbor   24 Items answered=False private=- family=- seconds=[20.0, 20.0, 20.0] stable=True
+sample   hang    harbor   24 Hints answered=False private=- family=- seconds=[20.0, 20.0, 20.0] stable=True
+sample, tag 12.0.20260908-012347, after restart: Registered 0 external search providers: . Fallback providers: Database (priority 100)
+ Network jellyfin-search-boundary_default  Creating
+ Network jellyfin-search-boundary_default  Created
+ Volume "jellyfin-search-boundary_config"  Creating
+ Volume "jellyfin-search-boundary_config"  Created
+ Volume "jellyfin-search-boundary_media"  Creating
+ Volume "jellyfin-search-boundary_media"  Created
+ Container jellyfin-search-boundary-plugin-1  Creating
+ Container jellyfin-search-boundary-media-1  Creating
+ Container jellyfin-search-boundary-semantic-1  Creating
+ Container jellyfin-search-boundary-plugin-1  Created
+ Container jellyfin-search-boundary-semantic-1  Created
+ Container jellyfin-search-boundary-media-1  Created
+ Container jellyfin-search-boundary-jellyfin-1  Creating
+ Container jellyfin-search-boundary-jellyfin-1  Created
+ Container jellyfin-search-boundary-media-1  Starting
+ Container jellyfin-search-boundary-plugin-1  Starting
+ Container jellyfin-search-boundary-semantic-1  Starting
+ Container jellyfin-search-boundary-plugin-1  Started
+ Container jellyfin-search-boundary-media-1  Started
+ Container jellyfin-search-boundary-semantic-1  Started
+ Container jellyfin-search-boundary-plugin-1  Waiting
+ Container jellyfin-search-boundary-media-1  Waiting
+ Container jellyfin-search-boundary-plugin-1  Exited
+ Container jellyfin-search-boundary-media-1  Exited
+ Container jellyfin-search-boundary-jellyfin-1  Starting
+ Container jellyfin-search-boundary-jellyfin-1  Started
+sample titles: ['Blue Lantern (2020)', 'Garden Clock (2020)', 'Harbor Lights (2020)'] ['Vault Reel 118 (2020)', 'Vault Reel 119 (2020)', 'Winter Kite (2020)']
+pluginfix healthy mixed    24 Items answered=True private=0 family=3 seconds=[0.1, 0.0, 0.0] stable=True
+pluginfix healthy mixed    24 Hints answered=True private=0 family=3 seconds=[0.0, 0.0, 0.0] stable=True
+pluginfix healthy crowded  24 Items answered=True private=0 family=0 seconds=[0.1, 0.0, 0.0] stable=True
+pluginfix healthy crowded  24 Hints answered=True private=0 family=0 seconds=[0.0, 0.0, 0.0] stable=True
+pluginfix healthy crowded 100 Items answered=True private=0 family=0 seconds=[0.0, 0.0, 0.0] stable=True
+pluginfix healthy crowded 100 Hints answered=True private=0 family=0 seconds=[0.0, 0.0, 0.0] stable=True
+pluginfix healthy harbor   24 Items answered=True private=0 family=4 seconds=[0.0, 0.0, 0.0] stable=True
+pluginfix healthy harbor   24 Hints answered=True private=0 family=4 seconds=[0.0, 0.0, 0.0] stable=True
+pluginfix error   harbor   24 Items answered=True private=0 family=1 seconds=[0.1, 0.0, 0.0] stable=True
+pluginfix error   harbor   24 Hints answered=True private=0 family=1 seconds=[0.0, 0.0, 0.0] stable=True
+pluginfix hang    harbor   24 Items answered=False private=- family=- seconds=[20.0, 20.0, 20.0] stable=True
+pluginfix hang    harbor   24 Hints answered=False private=- family=- seconds=[20.0, 20.0, 20.0] stable=True
+pluginfix, tag 12.0.20260908-012347, after restart: Registered 0 external search providers: . Fallback providers: Semantic Discovery (priority 50), Database (priority 100)

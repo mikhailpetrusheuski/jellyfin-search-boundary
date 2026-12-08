@@ -1,0 +1,48 @@
+name: jellyfin-search-boundary
+
+services:
+  plugin:
+    build: ./plugin
+    command: sh -c "mkdir -p /config/plugins/SemanticDiscovery_0.1.0.0 && cp /out/${VARIANT:-sample}/* /config/plugins/SemanticDiscovery_0.1.0.0/"
+    volumes:
+      - config:/config
+
+  media:
+    image: jellyfin/jellyfin:${JELLYFIN_TAG:-12.4}
+    entrypoint: ["sh", "/eval/make-media.sh"]
+    volumes:
+      - media:/media
+      - ./eval:/eval:ro
+
+  semantic:
+    build: ./fake
+
+  jellyfin:
+    image: jellyfin/jellyfin:${JELLYFIN_TAG:-12.4}
+    environment:
+      SEMANTIC_SERVICE_URL: http://semantic:8080
+    volumes:
+      - config:/config
+      - media:/media:ro
+    depends_on:
+      plugin:
+        condition: service_completed_successfully
+      media:
+        condition: service_completed_successfully
+      semantic:
+        condition: service_started
+
+  eval:
+    image: python:3.13-alpine
+    command: python -u /eval/run.py
+    environment:
+      VARIANT: ${VARIANT:-sample}
+    volumes:
+      - ./eval:/eval:ro
+      - ./results:/results
+    depends_on:
+      - jellyfin
+
+volumes:
+  config:
+  media:

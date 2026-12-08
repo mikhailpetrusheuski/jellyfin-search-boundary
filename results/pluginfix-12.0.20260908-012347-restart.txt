@@ -1,0 +1,1 @@
+pluginfix, tag 12.0.20260908-012347, after restart: Registered 0 external search providers: . Fallback providers: Semantic Discovery (priority 50), Database (priority 100)

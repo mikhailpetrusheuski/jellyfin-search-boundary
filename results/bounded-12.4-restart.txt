@@ -1,0 +1,1 @@
+bounded, tag 12.4, after restart: Registered 0 external search providers: . Fallback providers: Database (priority 100)
