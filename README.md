@@ -2,6 +2,8 @@
 
 What a restricted Jellyfin user actually gets when a plugin adds semantic search, measured on a real server.
 
+Read the write-up: [Microsoft's Jellyfin Search Sample Passed My Permission Test. Then I Restarted the Server](https://medium.com/@mikhail.petrusheuski/microsofts-jellyfin-search-sample-passed-my-permission-test-then-i-restarted-the-server-3ca5635239cc).
+
 The plugin under test is the search provider from
 [jellyfin-semantic-discovery](https://github.com/luisquintanilla/jellyfin-semantic-discovery) (MIT),
 built from commit `ebf7083`. The semantic service is replaced by a small stub whose rankings and faults the test
